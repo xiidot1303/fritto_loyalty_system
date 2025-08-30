@@ -1,6 +1,7 @@
 from bot.bot import *
 import re
 from bot.services.barcode_service import generate_barcode
+import datetime
 
 
 async def _to_the_select_lang(update: Update):
@@ -93,8 +94,16 @@ async def get_birthday(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return GET_BIRTHDAY
     obj = await get_object_by_user_id(user_id=update.effective_chat.id)
-    obj.birthday = birthday
-    await obj.asave()
+    try:
+        obj.birthday_date = datetime.datetime.strptime(birthday, "%d.%m.%Y").date()
+        await obj.asave()
+    except:
+        await update_message_reply_text(
+            update,
+            Strings(user_id=update.effective_user.id).type_birthday,
+            reply_markup=await reply_keyboard_markup([[Strings(user_id=update.effective_user.id).back]], one_time_keyboard=True),
+        )
+        return GET_BIRTHDAY
 
     return await _to_the_get_contact(update)
 

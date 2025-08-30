@@ -5,6 +5,8 @@ from django.urls import reverse
 from django.http import HttpResponseRedirect
 from django.contrib import messages
 from solo.admin import SingletonModelAdmin
+from rangefilter.filters import DateRangeFilter
+
 
 class PurchaseInline(admin.TabularInline):
     model = Purchase
@@ -14,10 +16,11 @@ class PurchaseInline(admin.TabularInline):
 
 class Bot_userAdmin(admin.ModelAdmin):
     inlines = [PurchaseInline]
-    list_display = ['name', 'barcode', 'phone', 'purchase_count_with_plus', 'bonus_status_with_button', 'edit_button']
+    list_display = ['name', 'barcode', 'phone', 'birthday_date', 'purchase_count_with_plus', 'bonus_status_with_button', 'edit_button']
     search_fields = ['name', 'username', 'phone', 'barcode']
     list_filter = ['date']
     list_display_links = None
+    list_filter = (('birthday_date', DateRangeFilter),)
 
     def get_urls(self):
         from django.urls import path

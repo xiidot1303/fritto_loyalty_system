@@ -13,6 +13,7 @@ class Bot_user(models.Model):
         (1, 'ru'),
     ]
     birthday = models.CharField(null=True, blank=True, max_length=10, verbose_name='День рождения')
+    birthday_date = models.DateField(null=True, blank=True, verbose_name='Дата рождения')
     lang = models.IntegerField(null=True, blank=True, choices=LANG_CHOICES, default=0, verbose_name='Язык')
     date = models.DateTimeField(db_index=True, null=True, auto_now_add=True, blank=True, verbose_name='Дата регистрации')
     barcode = models.CharField(null=True, blank=True, max_length=256, verbose_name='Штрих-код')
