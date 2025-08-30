@@ -6,6 +6,7 @@ from django.http import HttpResponseRedirect
 from django.contrib import messages
 from solo.admin import SingletonModelAdmin
 from rangefilter.filters import DateRangeFilter
+from django.db.models import Count
 
 
 class PurchaseInline(admin.TabularInline):
@@ -21,6 +22,10 @@ class Bot_userAdmin(admin.ModelAdmin):
     list_filter = ['date']
     list_display_links = None
     list_filter = (('birthday_date', DateRangeFilter),)
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.annotate(purchase_count=Count("purchases"))
 
     def get_urls(self):
         from django.urls import path
@@ -59,8 +64,9 @@ class Bot_userAdmin(admin.ModelAdmin):
             messages.warning(request, 'Нет покупок для применения бонуса')
         return HttpResponseRedirect(request.META.get('HTTP_REFERER', '/admin/bot/bot_user/'))
 
+    @admin.display(ordering="purchase_count", description="Purchases")
     def purchase_count_with_plus(self, obj):
-        count = obj.purchases.count()
+        count = obj.purchase_count
         plus_url = reverse('admin:bot_user_add_purchase', args=[obj.id])
         plus_btn = f'<a class="btn btn-success" href="{plus_url}"><i class="fas fa-plus"></i></a>'
         return format_html(f'{count} {plus_btn}')
